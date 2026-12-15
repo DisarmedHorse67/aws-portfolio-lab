@@ -207,3 +207,42 @@ numeric ID, not only by name. GitHub's token subject has the form
 
 Never commit the real values. A fake `terraform.tfvars.example` with
 placeholder values can be committed.
+
+## Part 4: The domain and its name servers
+
+- The domain registration lives in the management account (Route 53,
+  registered domains). Auto-renew and the transfer lock are on.
+- The hosted zone is created by Terraform in
+  `infrastructure/workload/route53.tf`, in the workload account.
+- The registration points to the zone by its four name servers. This is a
+  manual setting, because Terraform in the workload layer cannot change the
+  registration.
+- Related decision: ADR-016.
+
+### Read the zone's name servers
+
+```
+aws route53 get-hosted-zone --id <zone-id> --profile workload \
+  --query DelegationSet.NameServers
+```
+
+### Set them on the registration (management account)
+
+In the console: Route 53, Registered domains, the domain, Add or edit name
+servers. Or with the CLI (the domains API is only in us-east-1):
+
+```
+aws route53domains update-domain-nameservers --region us-east-1 \
+  --profile management --domain-name <your-domain> \
+  --nameservers Name=<ns1> Name=<ns2> Name=<ns3> Name=<ns4>
+```
+
+### Verify
+
+`dig NS <your-domain> +short` lists the same four servers. A change can
+take up to about 48 hours to spread.
+
+### If the zone is recreated
+
+Its name servers change. Repeat the steps above, and expect the site to
+be unreachable until the new servers spread.

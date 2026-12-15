@@ -21,6 +21,7 @@ This index documents every architecture, operational, and governance decision ta
 | [ADR-013](./ADR-013.md) | Control spending with Budgets, tags and a monthly cost log | Costs and Governance | Accepted |
 | [ADR-014](./ADR-014.md) | Split Terraform into foundation and workload layers | Infrastructure | Accepted |
 | [ADR-015](./ADR-015.md) | Pin the OIDC trust to numeric owner and repository IDs | Security and Identity | Accepted |
+| [ADR-016](./ADR-016.md) | Keep the domain registration in the management account and the DNS zone in the workload account | Network and DNS | Accepted |
 
 ---
 
